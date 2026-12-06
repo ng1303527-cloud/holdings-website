@@ -1,72 +1,64 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 type Company = {
+  slug: string;
   name: string;
   category: string;
   summary: string;
-  detail: string;
-  color: string;
-  mark: string;
-  since: string;
+  description: string;
   focus: string[];
-  metric: string;
-  metricLabel: string;
+  color: string;
+  initial: string;
 };
 
 const companies: Company[] = [
   {
+    slug: "fieldwork",
     name: "Fieldwork",
-    category: "Climate & land",
-    summary: "Restoring the places that sustain us.",
-    detail:
-      "Fieldwork partners with landowners and local communities to restore thriving landscapes. Its team pairs thoughtful stewardship with practical tools to help natural systems flourish for generations.",
-    color: "sage",
-    mark: "F",
-    since: "2018",
-    focus: ["Regenerative agriculture", "Habitat restoration", "Land stewardship"],
-    metric: "12k",
-    metricLabel: "acres in active restoration",
+    category: "Land & climate",
+    summary: "Practical land stewardship for a changing climate.",
+    description:
+      "Fieldwork works with landowners and local partners on the long, practical work of caring for land. Its focus is on healthier soil, resilient farms, and landscapes that can support both people and nature.",
+    focus: ["Soil health", "Regenerative farming", "Habitat restoration"],
+    color: "moss",
+    initial: "F",
   },
   {
+    slug: "common-thread",
     name: "Common Thread",
-    category: "People & culture",
-    summary: "Making room for better ways to work.",
-    detail:
-      "Common Thread helps purpose-led teams build healthier, more human workplaces. From leadership practice to everyday rituals, it turns good intentions into lasting culture.",
+    category: "People & work",
+    summary: "Helping organisations make work work better.",
+    description:
+      "Common Thread helps teams make thoughtful changes to how they work together. It brings practical advice on leadership, team habits, and workplace culture to organisations ready to do things differently.",
+    focus: ["Leadership practice", "Team development", "Workplace culture"],
     color: "clay",
-    mark: "C",
-    since: "2020",
-    focus: ["Leadership development", "Team culture", "Workplace design"],
-    metric: "46",
-    metricLabel: "teams growing together",
+    initial: "C",
   },
   {
+    slug: "goodform",
     name: "Goodform",
-    category: "Design & objects",
-    summary: "Useful things, made to stay useful.",
-    detail:
-      "Goodform is a product studio creating considered objects for everyday life. It brings makers, materials, and modern manufacturing together to make less, and make it better.",
+    category: "Design & making",
+    summary: "Well-made everyday objects, designed to last.",
+    description:
+      "Goodform is a product and design studio interested in the useful things we live with every day. It works with makers to create considered products, choosing materials and methods with their full life in mind.",
+    focus: ["Product design", "Responsible materials", "Small-batch making"],
     color: "ochre",
-    mark: "G",
-    since: "2016",
-    focus: ["Circular product design", "Responsible materials", "Local making"],
-    metric: "84%",
-    metricLabel: "recycled material in new collections",
+    initial: "G",
   },
   {
+    slug: "open-current",
     name: "Open Current",
-    category: "Energy & infrastructure",
-    summary: "A more open path to clean energy.",
-    detail:
-      "Open Current makes community-scale clean energy easier to understand and access. It connects local projects with the people and organisations ready to power what comes next.",
-    color: "blue",
-    mark: "O",
-    since: "2022",
-    focus: ["Community energy", "Project development", "Energy access"],
-    metric: "8.5MW",
-    metricLabel: "community energy in development",
+    category: "Energy",
+    summary: "Making local clean-energy projects easier to deliver.",
+    description:
+      "Open Current supports the development of community-scale energy projects. It helps bring local partners, project expertise, and long-term thinking together around practical energy infrastructure.",
+    focus: ["Community energy", "Project development", "Local partnerships"],
+    color: "slate",
+    initial: "O",
   },
 ];
+
+const emailAddress = "hello@northstarholdings.co";
 
 function ArrowIcon({ diagonal = false }: { diagonal?: boolean }) {
   return diagonal ? (
@@ -83,236 +75,453 @@ function ArrowIcon({ diagonal = false }: { diagonal?: boolean }) {
 function Brand({ onClick }: { onClick: () => void }) {
   return (
     <button className="brand" onClick={onClick} aria-label="Northstar Holdings home">
-      <span className="brand-mark" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
-      </span>
-      <span className="brand-name">northstar<span>holdings</span></span>
+      <span className="brand-symbol" aria-hidden="true">N</span>
+      <span className="brand-name">NORTHSTAR<span>HOLDINGS</span></span>
     </button>
   );
 }
 
 function Loader() {
   return (
-    <div className="loader" aria-label="Loading Northstar Holdings">
-      <div className="loader-brand">
-        <span className="brand-mark loader-mark" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-          <span />
-        </span>
-        <span>northstar</span>
-      </div>
-      <div className="loader-track"><span /></div>
-      <span className="loader-caption">A collective of independent companies</span>
+    <div className="loader" role="status" aria-label="Loading Northstar Holdings">
+      <span className="loader-wordmark">NORTHSTAR <span>HOLDINGS</span></span>
+      <span className="loader-rule"><span /></span>
     </div>
   );
 }
 
-function Header({ goHome, active }: { goHome: () => void; active: string }) {
+function Header({ page }: { page: string }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+  useEffect(() => setMenuOpen(false), [page]);
+  const goHome = () => {
+    window.location.hash = "/";
+    closeMenu();
+  };
+
   return (
     <header className="site-header">
       <div className="header-inner">
         <Brand onClick={goHome} />
-        <nav className="main-nav" aria-label="Main navigation">
-          <a href="#companies" className={active === "home" ? "" : "nav-muted"}>Our companies</a>
-          <a href="#about">Our approach</a>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <span>{menuOpen ? "Close" : "Menu"}</span>
+          <span className={`menu-icon ${menuOpen ? "is-open" : ""}`} aria-hidden="true"><i /><i /></span>
+        </button>
+        <nav id="primary-navigation" className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
+          <a className={page === "portfolio" || page === "company" ? "is-active" : ""} href="#/portfolio" onClick={closeMenu}>Portfolio</a>
+          <a className={page === "about" ? "is-active" : ""} href="#/about" onClick={closeMenu}>About</a>
+          <a className={`nav-contact ${page === "contact" ? "is-active" : ""}`} href="#/contact" onClick={closeMenu}>Contact <ArrowIcon diagonal /></a>
         </nav>
-        <a className="header-contact" href="mailto:hello@northstarholdings.co">
-          Get in touch <ArrowIcon diagonal />
-        </a>
       </div>
     </header>
   );
 }
 
-function CompanyCard({ company, index }: { company: Company; index: number }) {
+function Footer({ goHome }: { goHome: () => void }) {
   return (
-    <a className={`company-card ${company.color}`} href={`#company/${company.name.toLowerCase().replace(/ /g, "-")}`}>
-      <div className="card-topline">
-        <span className="company-category">{company.category}</span>
-        <span className="card-arrow"><ArrowIcon diagonal /></span>
+    <footer className="site-footer">
+      <div className="footer-top">
+        <Brand onClick={goHome} />
+        <nav aria-label="Footer navigation">
+          <a href="#/portfolio">Portfolio</a>
+          <a href="#/about">About</a>
+          <a href="#/contact">Contact</a>
+        </nav>
+        <a className="footer-email" href={`mailto:${emailAddress}`}>{emailAddress} <ArrowIcon diagonal /></a>
       </div>
-      <div className="company-symbol" aria-hidden="true">{company.mark}</div>
-      <div className="card-bottom">
-        <div>
-          <h3>{company.name}</h3>
-          <p>{company.summary}</p>
-        </div>
-        <span className="card-index">0{index + 1}</span>
+      <div className="footer-bottom">
+        <span>© {new Date().getFullYear()} Northstar Holdings</span>
+        <span>Illustrative portfolio — company names and details are examples.</span>
+        <a href="#/">Back to top ↑</a>
       </div>
+    </footer>
+  );
+}
+
+function Eyebrow({ children }: { children: ReactNode }) {
+  return <div className="eyebrow"><span aria-hidden="true" />{children}</div>;
+}
+
+function CompanyRow({ company, number }: { company: Company; number: number }) {
+  return (
+    <a className="company-row" href={`#/company/${company.slug}`}>
+      <span className="row-number">0{number + 1}</span>
+      <span className={`company-monogram ${company.color}`} aria-hidden="true">{company.initial}</span>
+      <span className="row-company">
+        <span className="row-category">{company.category}</span>
+        <span className="row-name">{company.name}</span>
+        <span className="row-summary">{company.summary}</span>
+      </span>
+      <span className="row-arrow" aria-label={`View ${company.name}`}><ArrowIcon diagonal /></span>
     </a>
   );
 }
 
-function Home() {
+function LandscapeDrawing() {
+  return (
+    <svg className="landscape-drawing" viewBox="0 0 640 470" role="img" aria-labelledby="landscape-title">
+      <title id="landscape-title">Illustrated landscape with fields, a low sun, and distant hills</title>
+      <rect width="640" height="470" fill="#d9d8c8" />
+      <circle cx="455" cy="127" r="52" fill="#c47b50" />
+      <path d="M0 279 102 215l99 45 97-101 117 96 87-59 138 88v186H0Z" fill="#69775f" />
+      <path d="M0 334 121 278l116 49 116-62 100 59 91-35 96 45v136H0Z" fill="#394c3e" />
+      <path d="M0 385c94-43 175-42 257-12s164 32 232-4 108-39 151-29v130H0Z" fill="#293d34" />
+      <path d="M24 470c97-49 177-65 253-63M222 470c75-63 153-90 237-91m-44 91c63-46 134-61 212-51M37 424c77-41 136-53 202-48m-77 94c56-37 111-53 176-59" fill="none" stroke="#b1ae8d" strokeWidth="2" opacity=".8" />
+      <path d="M0 310c119-37 204-36 302-1m97 26c88-29 160-30 241-10M45 361c86-28 168-27 252 1" fill="none" stroke="#d4c7a2" strokeWidth="1.5" opacity=".58" />
+      <path d="M78 260v-35m-10 35 10-17 10 17m65 5v-45m-12 45 12-21 12 21" fill="none" stroke="#354a3c" strokeWidth="3" />
+      <rect y="0" width="640" height="470" fill="none" stroke="#f5f4ed" strokeWidth="14" />
+    </svg>
+  );
+}
+
+function HomePage() {
   return (
     <main>
-      <section className="hero">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-dot" /> INDEPENDENT BY NATURE. BETTER TOGETHER.</div>
-          <h1>Good things<br />grow <em>together.</em></h1>
-          <p className="hero-description">
-            We bring together independent companies with a shared belief: the future is something we build, together.
-          </p>
-          <a className="button button-dark" href="#companies">
-            Meet our companies <ArrowIcon />
-          </a>
-          <div className="hero-footnote">
-            <span className="footnote-line" />
-            <span>A collective of people, ideas<br />and businesses moving forward.</span>
+      <section className="home-hero page-width">
+        <div className="home-hero-copy">
+          <Eyebrow>AN INDEPENDENT HOLDING COMPANY</Eyebrow>
+          <h1>Built for<br />the <em>long view.</em></h1>
+          <p>We bring a small group of independent businesses together, backing the people who run them and giving each room to do its best work.</p>
+          <div className="hero-actions">
+            <a className="button button-dark" href="#/portfolio">Explore the portfolio <ArrowIcon /></a>
+            <a className="quiet-link" href="#/about">How we work <ArrowIcon /></a>
           </div>
         </div>
-        <div className="hero-art" aria-label="Abstract illustration of connected forms">
-          <div className="art-orbit orbit-one" />
-          <div className="art-orbit orbit-two" />
-          <div className="art-sun" />
-          <div className="art-disc disc-back" />
-          <div className="art-disc disc-front" />
-          <div className="art-stem" />
-          <span className="art-caption">01 — A shared direction</span>
-          <span className="art-coordinate">EST. WITH INTENTION</span>
+        <div className="hero-visual">
+          <LandscapeDrawing />
+          <div className="visual-caption">
+            <span>01 — PATIENT OWNERSHIP</span>
+            <span>AN ILLUSTRATIVE LANDSCAPE</span>
+          </div>
         </div>
-        <span className="hero-side-note">A LITTLE MORE HUMAN, BY DESIGN</span>
+        <div className="hero-index"><span>01</span><span className="index-rule" /><span>04</span></div>
       </section>
 
-      <section className="intro-strip" id="about">
-        <p>One holding company.<br /><span>Many ways to make a difference.</span></p>
-        <div className="intro-detail">
-          <span className="intro-number">01 / 04</span>
-          <p>We give good companies the room, resources, and relationships to do their best work — on their own terms.</p>
+      <section className="home-intro">
+        <div className="page-width intro-inner">
+          <span className="intro-label">WHAT WE DO</span>
+          <p>We’re not here to make every business the same. We’re here to help good businesses stay good — and get better at what they do.</p>
+          <a className="text-link" href="#/about">A little more about Northstar <ArrowIcon /></a>
         </div>
-        <a href="#companies" className="round-link" aria-label="Explore our companies"><ArrowIcon /></a>
       </section>
 
-      <section className="companies-section" id="companies">
-        <div className="section-heading">
+      <section className="home-portfolio page-width">
+        <div className="section-top">
           <div>
-            <div className="eyebrow"><span className="eyebrow-dot" /> THE NORTHSTAR COLLECTIVE</div>
-            <h2>Different paths.<br /><em>Shared purpose.</em></h2>
+            <Eyebrow>THE PORTFOLIO</Eyebrow>
+            <h2>Independent companies.<br /><em>Common ground.</em></h2>
           </div>
-          <p>Each of our companies has its own point of view. Together, they’re building a more thoughtful kind of future.</p>
+          <a className="quiet-link" href="#/portfolio">View all companies <ArrowIcon /></a>
         </div>
-        <div className="company-grid">
-          {companies.map((company, index) => (
-            <CompanyCard key={company.name} company={company} index={index} />
-          ))}
+        <div className="company-list">
+          {companies.map((company, index) => <CompanyRow company={company} number={index} key={company.slug} />)}
         </div>
-        <div className="companies-footer">
-          <span>FOUR COMPANIES, ONE COLLECTIVE</span>
-          <a href="#approach">Discover what connects us <ArrowIcon /></a>
+        <p className="sample-note">The companies shown are illustrative examples, not representations of actual holdings.</p>
+      </section>
+
+      <section className="home-belief">
+        <div className="page-width belief-inner">
+          <span className="belief-index">OUR APPROACH / 01</span>
+          <h2>Back the people.<br /><em>Respect the work.</em></h2>
+          <div className="belief-description">
+            <p>Our role is to be useful: steady ownership, clear decisions, and practical support when a company asks for it.</p>
+            <a className="text-link" href="#/about">Read our principles <ArrowIcon /></a>
+          </div>
         </div>
       </section>
 
-      <section className="belief-section">
-        <div className="belief-art">
-          <div className="belief-ring ring-a" /><div className="belief-ring ring-b" />
-          <div className="belief-core">n<span>✳</span></div>
-          <span>OUR NORTH STAR</span>
-        </div>
-        <div className="belief-copy">
-          <div className="eyebrow"><span className="eyebrow-dot" /> WHAT WE BELIEVE</div>
-          <h2>Make space<br />for <em>better.</em></h2>
-          <p>We don’t believe in one-size-fits-all answers. We believe in people with the freedom to think differently, the support to go further, and the patience to do it right.</p>
-          <a className="text-link" href="#approach">A little more about us <ArrowIcon /></a>
+      <section className="closing-cta page-width">
+        <Eyebrow>GOOD CONVERSATIONS START SOMEWHERE</Eyebrow>
+        <div className="closing-row">
+          <h2>Have a reason<br />to <em>talk?</em></h2>
+          <a className="button button-outline" href="#/contact">Get in touch <ArrowIcon /></a>
         </div>
       </section>
-
-      <section className="cta-section" id="approach">
-        <div className="cta-stamp">GOOD<br />THINGS<br /><span>GROW</span></div>
-        <div>
-          <div className="eyebrow"><span className="eyebrow-dot" /> LET’S START A CONVERSATION</div>
-          <h2>Have something<br />good in <em>mind?</em></h2>
-        </div>
-        <a className="round-link cta-link" href="mailto:hello@northstarholdings.co" aria-label="Email Northstar Holdings"><ArrowIcon diagonal /></a>
-        <p>We’re always up for meeting people who see the world a little differently.</p>
-      </section>
-
-      <footer className="site-footer">
-        <Brand onClick={() => { window.location.hash = ""; }} />
-        <span>Independent by nature. Better together.</span>
-        <span>© 2025 Northstar Holdings</span>
-      </footer>
     </main>
   );
 }
 
-function CompanyPage({ company, goHome }: { company: Company; goHome: () => void }) {
+function PortfolioPage() {
+  const categories = ["All", ...new Set(companies.map((company) => company.category))];
+  const [filter, setFilter] = useState("All");
+  const filteredCompanies = filter === "All"
+    ? companies
+    : companies.filter((company) => company.category === filter);
+
   return (
-    <main className="company-page">
-      <div className={`company-page-hero ${company.color}`}>
-        <div className="company-page-copy">
-          <a href="#companies" className="back-link"><span>←</span> All companies</a>
-          <div className="eyebrow"><span className="eyebrow-dot" /> {company.category.toUpperCase()}</div>
-          <h1>{company.name}<span className="company-period">.</span></h1>
-          <p>{company.summary}</p>
-          <a className="button button-dark" href="#company-story">Get to know {company.name} <ArrowIcon /></a>
+    <main className="inner-page">
+      <section className="page-intro page-width">
+        <Eyebrow>OUR PORTFOLIO / {String(companies.length).padStart(2, "0")} BUSINESSES</Eyebrow>
+        <h1>Different work.<br /><em>Shared standards.</em></h1>
+        <p>Each company has its own team, customers, and way of working. Browse the sample portfolio by area of focus.</p>
+      </section>
+      <section className="portfolio-content page-width">
+        <div className="filter-bar" aria-label="Filter companies by area">
+          <span>SHOW</span>
+          {categories.map((category) => (
+            <button
+              type="button"
+              key={category}
+              className={filter === category ? "filter-active" : ""}
+              aria-pressed={filter === category}
+              onClick={() => setFilter(category)}
+            >
+              {category}
+            </button>
+          ))}
         </div>
-        <div className="company-page-art">
-          <div className="detail-orbit detail-orbit-one" />
-          <div className="detail-orbit detail-orbit-two" />
-          <div className="detail-shape">{company.mark}</div>
-          <span>PART OF THE NORTHSTAR COLLECTIVE</span>
+        <div className="company-list portfolio-list">
+          {filteredCompanies.map((company) => (
+            <CompanyRow company={company} number={companies.indexOf(company)} key={company.slug} />
+          ))}
         </div>
-      </div>
-      <section className="company-story" id="company-story">
-        <div className="eyebrow"><span className="eyebrow-dot" /> THE STORY SO FAR</div>
-        <h2>A different way<br />to move <em>forward.</em></h2>
-        <div className="story-detail">
-          <p>{company.detail}</p>
-          <div className="story-stat"><strong>{company.metric}</strong><span>{company.metricLabel}</span></div>
+        <p className="sample-note">These fictional company profiles are examples only. Replace them with your subsidiaries’ details.</p>
+      </section>
+      <section className="portfolio-note">
+        <div className="page-width portfolio-note-inner">
+          <span>01 / HOW WE THINK ABOUT OWNERSHIP</span>
+          <p>Good ownership looks different from one business to another. <a href="#/about">Here’s how we approach it <ArrowIcon /></a></p>
         </div>
       </section>
-      <section className="focus-section">
-        <div className="eyebrow"><span className="eyebrow-dot" /> WHERE WE FOCUS</div>
-        <div className="focus-list">
-          {company.focus.map((item, index) => (
-            <div className="focus-item" key={item}><span>0{index + 1}</span><h3>{item}</h3><ArrowIcon diagonal /></div>
+    </main>
+  );
+}
+
+function AboutPage() {
+  const principles = [
+    {
+      number: "01",
+      title: "Long-term by default",
+      text: "We think in years, not quarters. That gives leaders room to make sound decisions and build businesses with staying power.",
+    },
+    {
+      number: "02",
+      title: "Independent where it counts",
+      text: "Each company keeps its own identity and day-to-day leadership. Shared support should make the work easier, not add another layer.",
+    },
+    {
+      number: "03",
+      title: "Practical, not prescriptive",
+      text: "We listen first, then bring the right help to the right problem — whether that’s a useful introduction, a second opinion, or hands-on support.",
+    },
+  ];
+
+  return (
+    <main className="inner-page">
+      <section className="page-intro page-width about-intro">
+        <Eyebrow>ABOUT NORTHSTAR</Eyebrow>
+        <h1>Ownership with<br /><em>a longer view.</em></h1>
+        <p>Northstar is a holding-company concept built around a simple idea: businesses do better work when they have steady ownership and room to lead.</p>
+      </section>
+      <section className="about-statement">
+        <div className="page-width statement-grid">
+          <span>OUR ROLE</span>
+          <p>We bring together businesses with distinct strengths and help them stay focused on the people they serve. We’re a partner behind the scenes — not a template every company has to fit.</p>
+        </div>
+      </section>
+      <section className="principles page-width">
+        <div className="principles-heading">
+          <Eyebrow>HOW WE WORK</Eyebrow>
+          <h2>Three things<br />we come back to.</h2>
+        </div>
+        <div className="principle-list">
+          {principles.map((principle) => (
+            <article className="principle" key={principle.number}>
+              <span>{principle.number}</span>
+              <div><h3>{principle.title}</h3><p>{principle.text}</p></div>
+              <span className="principle-mark" aria-hidden="true">↗</span>
+            </article>
           ))}
         </div>
       </section>
-      <section className="company-end">
-        <p>Good things grow together.</p>
-        <a href="mailto:hello@northstarholdings.co">Say hello <ArrowIcon diagonal /></a>
+      <section className="about-bottom">
+        <div className="page-width about-bottom-inner">
+          <span>LOOKING FOR THE COMPANIES?</span>
+          <a className="text-link" href="#/portfolio">Visit the portfolio <ArrowIcon /></a>
+        </div>
       </section>
-      <footer className="site-footer">
-        <Brand onClick={goHome} />
-        <span>Independent by nature. Better together.</span>
-        <span>© 2025 Northstar Holdings</span>
-      </footer>
+    </main>
+  );
+}
+
+function ContactPage() {
+  const [submitted, setSubmitted] = useState(false);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") ?? "").trim();
+    const email = String(form.get("email") ?? "").trim();
+    const organisation = String(form.get("organisation") ?? "").trim();
+    const topic = String(form.get("topic") ?? "General enquiry");
+    const message = String(form.get("message") ?? "").trim();
+    const subject = encodeURIComponent(`${topic} — ${name}`);
+    const body = encodeURIComponent(
+      `${message}\n\n${name}\n${email}${organisation ? `\n${organisation}` : ""}`,
+    );
+
+    window.location.href = `mailto:${emailAddress}?subject=${subject}&body=${body}`;
+    setSubmitted(true);
+  }
+
+  return (
+    <main className="inner-page contact-page">
+      <section className="page-intro page-width">
+        <Eyebrow>CONTACT</Eyebrow>
+        <h1>Start with<br /><em>a conversation.</em></h1>
+        <p>For partnership enquiries, ideas, or a simple introduction, send us a note.</p>
+      </section>
+      <section className="contact-content page-width">
+        <form className="contact-form" onSubmit={handleSubmit}>
+          <div className="form-heading">
+            <h2>Write to us</h2>
+            <span>All fields marked * are required.</span>
+          </div>
+          <label>
+            Your name *
+            <input name="name" autoComplete="name" required />
+          </label>
+          <label>
+            Email address *
+            <input name="email" type="email" autoComplete="email" required />
+          </label>
+          <label>
+            Organisation
+            <input name="organisation" autoComplete="organization" />
+          </label>
+          <label>
+            What’s this about?
+            <select name="topic" defaultValue="General enquiry">
+              <option>General enquiry</option>
+              <option>Business partnership</option>
+              <option>Investment opportunity</option>
+              <option>Press enquiry</option>
+            </select>
+          </label>
+          <label className="message-field">
+            Your message *
+            <textarea name="message" rows={5} required />
+          </label>
+          <div className="form-submit-row">
+            <button className="button button-dark" type="submit">Open email draft <ArrowIcon diagonal /></button>
+            <span>This form opens your email app; it doesn’t store or send your message.</span>
+          </div>
+          {submitted && <p className="form-status" role="status">Your email app should open with a draft addressed to {emailAddress}.</p>}
+        </form>
+        <aside className="contact-aside">
+          <span>OR EMAIL US DIRECTLY</span>
+          <a href={`mailto:${emailAddress}`}>{emailAddress} <ArrowIcon diagonal /></a>
+          <p>The portfolio shown on this site is illustrative. Company names and descriptions are examples to be replaced with your real subsidiaries.</p>
+        </aside>
+      </section>
+    </main>
+  );
+}
+
+function CompanyPage({ company }: { company: Company }) {
+  const companyIndex = companies.indexOf(company);
+  const previous = companies[(companyIndex - 1 + companies.length) % companies.length];
+  const next = companies[(companyIndex + 1) % companies.length];
+
+  return (
+    <main className="company-page">
+      <div className={`company-banner ${company.color}`}>
+        <div className="page-width company-banner-inner">
+          <div className="company-banner-copy">
+            <a className="back-link" href="#/portfolio">← Back to portfolio</a>
+            <Eyebrow>{company.category.toUpperCase()}</Eyebrow>
+            <h1>{company.name}<span>.</span></h1>
+            <p>{company.summary}</p>
+          </div>
+          <div className="company-banner-mark" aria-hidden="true">{company.initial}</div>
+          <span className="banner-caption">AN ILLUSTRATIVE COMPANY PROFILE / 0{companyIndex + 1}</span>
+        </div>
+      </div>
+      <section className="company-detail page-width">
+        <div className="detail-label">
+          <Eyebrow>AT A GLANCE</Eyebrow>
+          <span>PROFILE / 0{companyIndex + 1}</span>
+        </div>
+        <div className="detail-copy">
+          <h2>What {company.name} does</h2>
+          <p>{company.description}</p>
+          <h3>Areas of focus</h3>
+          <ul className="focus-list">
+            {company.focus.map((item) => <li key={item}>{item}<span aria-hidden="true">↗</span></li>)}
+          </ul>
+        </div>
+      </section>
+      <section className="company-navigation">
+        <div className="page-width company-navigation-inner">
+          <a href={`#/company/${previous.slug}`}><span>← PREVIOUS</span><strong>{previous.name}</strong></a>
+          <a href={`#/company/${next.slug}`}><span>NEXT →</span><strong>{next.name}</strong></a>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function NotFoundPage() {
+  return (
+    <main className="not-found page-width">
+      <Eyebrow>PAGE NOT FOUND</Eyebrow>
+      <h1>That page<br /><em>isn’t here.</em></h1>
+      <a className="button button-dark" href="#/">Back to the homepage <ArrowIcon /></a>
     </main>
   );
 }
 
 function App() {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !sessionStorage.getItem("northstar-visited"));
   const [hash, setHash] = useState(window.location.hash);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setLoading(false), 1250);
     const syncHash = () => setHash(window.location.hash);
     window.addEventListener("hashchange", syncHash);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("hashchange", syncHash);
-    };
-  }, []);
+    if (loading) {
+      const timer = window.setTimeout(() => {
+        sessionStorage.setItem("northstar-visited", "true");
+        setLoading(false);
+      }, 650);
+      return () => {
+        window.clearTimeout(timer);
+        window.removeEventListener("hashchange", syncHash);
+      };
+    }
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [loading]);
 
-  const slug = hash.match(/^#company\/(.+)$/)?.[1];
-  const activeCompany = companies.find(
-    (company) => company.name.toLowerCase().replace(/ /g, "-") === slug,
-  );
-  const goHome = () => { window.location.hash = ""; };
+  const path = hash.replace(/^#\/?/, "");
+  const [page, slug] = path.split("/");
+  const activeCompany = page === "company"
+    ? companies.find((company) => company.slug === slug)
+    : undefined;
+  const pageName = activeCompany ? "company" : page || "home";
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [page, slug]);
+
+  const goHome = () => { window.location.hash = "/"; };
 
   return (
     <>
       {loading && <Loader />}
       <div className={`site-shell ${loading ? "site-hidden" : "site-visible"}`}>
-        <Header goHome={goHome} active={activeCompany ? "company" : "home"} />
-        {activeCompany ? <CompanyPage company={activeCompany} goHome={goHome} /> : <Home />}
+        <Header page={pageName} />
+        {pageName === "home" && <HomePage />}
+        {page === "portfolio" && <PortfolioPage />}
+        {page === "about" && <AboutPage />}
+        {page === "contact" && <ContactPage />}
+        {activeCompany && <CompanyPage company={activeCompany} />}
+        {pageName !== "home" && page !== "portfolio" && page !== "about" && page !== "contact" && !activeCompany && <NotFoundPage />}
+        <Footer goHome={goHome} />
       </div>
     </>
   );
